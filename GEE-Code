@@ -1,0 +1,56 @@
+// Import shapefile as AOI
+
+// Replace with your actual asset path
+var aoi = ee.FeatureCollection('projects/ee-zaman02/assets/2024_minus2000');
+Map.centerObject(aoi, 8);
+
+
+// Load MODIS LST data for 2005
+
+var modisLST_2005 = ee.ImageCollection('MODIS/061/MOD11A2')
+  .filterDate('2005-01-01', '2005-12-31')
+  .filterBounds(aoi)
+  .select('LST_Day_1km')
+  .map(function(img) {
+    return img.multiply(0.02).subtract(273.15)
+              .copyProperties(img, ['system:time_start']);
+  });
+
+
+// Calculate seasonal mean LST
+
+var summerLST_2005 = modisLST_2005.mean().clip(aoi);
+
+
+// Visualize the average LST
+
+var visParams = {
+  min: 20,
+  max: 45,
+  palette: ['blue', 'yellow', 'red']
+};
+Map.addLayer(summerLST_2005, visParams, 'Avg LST (Mar–May 2005)');
+
+
+// Export LST raster as GeoTIFF
+
+// Export.image.toDrive({
+//   image: summerLST_2005,
+//   description: 'Avg_LST_Summer_2006',
+//   folder: 'GEE_Exports',
+//   fileNamePrefix: 'LST_winter2001_',
+//   region: aoi.geometry(),
+//   scale: 1000,
+//   maxPixels: 1e13
+// });
+
+
+// Print average LST value
+
+var stats_2005 = summerLST_2005.reduceRegion({
+  reducer: ee.Reducer.mean(),
+  geometry: aoi,
+  scale: 1000,
+  maxPixels: 1e13
+});
+print('Average Summer LST in 2005 (°C):', stats_2005);
