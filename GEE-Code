@@ -8,7 +8,7 @@ Map.centerObject(aoi, 8);
 // Load MODIS LST data for 2005
 
 var modisLST_2005 = ee.ImageCollection('MODIS/061/MOD11A2')
-  .filterDate('2005-01-01', '2005-12-31')
+  .filterDate('2005-03-01', '2005-05-31')
   .filterBounds(aoi)
   .select('LST_Day_1km')
   .map(function(img) {
